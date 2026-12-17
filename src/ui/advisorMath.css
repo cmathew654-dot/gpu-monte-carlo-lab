@@ -1,0 +1,127 @@
+.advisor-math {
+  position: static;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  color: var(--ink-primary);
+  background: var(--plate-white);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-panel);
+}
+
+.advisor-math > * { flex: 0 0 auto; }
+.advisor-math__header { display: flex; justify-content: space-between; gap: 20px; padding: 18px 22px 14px; border-bottom: 1px solid var(--hairline); }
+.advisor-math__header h2, .advisor-math h3, .advisor-math h4 { margin: 0; font-family: var(--font-display); font-weight: 600; letter-spacing: -0.01em; color: var(--prussian-navy); text-wrap: balance; }
+.advisor-math__header h2 { font-size: 22px; line-height: 1.18; }
+.advisor-math__header p, .advisor-math__client-sentence, .advisor-math__workbench p, .advisor-math__disclosures p { max-width: 76ch; color: var(--ink-muted); font-size: 13.5px; line-height: 1.45; text-wrap: pretty; }
+.advisor-math__lead { margin: 6px 0 0; color: var(--ink-primary) !important; font-weight: 500; }
+.advisor-math__support { margin: 5px 0 0; }
+.advisor-math__status { flex: 0 0 auto; align-self: flex-start; max-width: 32ch; margin: 0; padding: 7px 10px; border: 0; border-bottom: 1px solid var(--control-line); background: var(--ivory-raised); color: var(--prussian-navy) !important; font-family: var(--font-data); font-size: 10.5px !important; line-height: 1.4 !important; transition: color 180ms ease-out, border-color 180ms ease-out; }
+
+.advisor-math__constant, .advisor-math__workbench, .advisor-math__ledger, .advisor-math__evidence, .advisor-math__disclosures { margin: 16px 22px 0; }
+.advisor-math__constant { padding-bottom: 14px; border-bottom: 1px solid var(--hairline); }
+.advisor-math__constant h3, .advisor-math__quick-swap h3, .advisor-math__ledger h3, .advisor-math__evidence > h3 { font-family: var(--font-display); font-size: 14px; font-weight: 700; color: var(--prussian-navy); }
+.advisor-math__constant p { max-width: 76ch; margin: 8px 0 0; color: var(--ink-muted); font-size: 13.5px; line-height: 1.45; }
+.advisor-math__equation { margin: 10px 0 0; padding: 11px 14px; overflow-x: auto; border: 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); background: var(--ivory-raised); color: var(--ink-primary); font-family: var(--font-data); font-size: 12.5px; line-height: 1.55; white-space: pre; }
+.advisor-math__equation--wealth { border-color: var(--control-line); color: var(--steel-blue); font-size: clamp(16px, 1.8vw, 22px); font-weight: 600; }
+.advisor-math__equation--success { color: var(--forest-sage); font-weight: 500; }
+.advisor-math__definitions { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 8px; color: var(--ink-muted); font-family: var(--font-data); font-size: 11px; line-height: 1.45; }
+
+.advisor-math__quick-swap { margin: 14px 0 0; padding: 14px 22px; border: 0; border-top: 1px solid var(--hairline); border-bottom: 1px solid var(--hairline); background: var(--ivory-raised); }
+.advisor-math__quick-swap h3 { margin-bottom: 9px; }
+.advisor-math__frontier-warning { margin: -2px 0 10px; color: var(--ochre-ink); font-family: var(--font-ui); font-size: 12px; font-weight: 600; }
+.advisor-math__inspect { margin-top: 10px; }
+.advisor-math__inspection { margin: 8px 0 0; color: var(--steel-blue); font-size: 13px; font-weight: 500; }
+.advisor-math__quick-swap .segmented { max-width: 560px; }
+.advisor-math__quick-swap .segmented__btn { min-height: 34px; }
+
+.advisor-math__workbench { margin-top: 14px; padding: 6px 0 0; border: 0; background: transparent; }
+.advisor-math__workbench-heading { display: flex; align-items: center; gap: 10px; }
+.advisor-math__workbench-heading h3 { font-size: 19px; }
+.advisor-math__symbol, .advisor-math__row-symbol { display: inline-flex; align-items: center; justify-content: center; width: 16px; height: 16px; flex: 0 0 auto; vertical-align: -2px; }
+.advisor-math__row-symbol { margin-right: 6px; }
+.advisor-math__execution, .advisor-math__frontier-only { margin-left: auto; color: var(--ink-muted); font-family: var(--font-data); font-size: 10.5px; letter-spacing: 0.04em; text-transform: uppercase; }
+.advisor-math__model-status { margin: 4px 0 0; color: var(--ink-muted) !important; font-family: var(--font-data); font-size: 11px !important; }
+.advisor-math__client-sentence { margin: 12px 0 0; color: var(--ink-primary) !important; font-weight: 500; }
+.advisor-math__anatomy { margin-top: 12px; }
+.advisor-math__anatomy h4, .advisor-math__parameter-grid h4 { color: var(--prussian-navy); font-family: var(--font-ui); font-size: 12px; font-weight: 700; }
+.advisor-math__anatomy ul, .advisor-math__parameters { margin: 6px 0 0; padding-left: 18px; color: var(--ink-muted); font-size: 13px; line-height: 1.5; }
+.advisor-math__schematic { display: flex; flex-wrap: wrap; gap: 10px; align-items: baseline; margin-top: 12px; padding: 9px 10px; border-block: 1px solid var(--hairline); background: var(--ivory-raised); color: var(--ink-muted); font-family: var(--font-data); font-size: 11px; }
+.advisor-math__schematic code { color: var(--ink-primary); white-space: pre-wrap; font-weight: 500; }
+.advisor-math__parameter-grid { display: grid; grid-template-columns: minmax(180px, 0.85fr) minmax(220px, 1fr) minmax(220px, 1fr); gap: 18px; margin-top: 14px; }
+.advisor-math__parameter-grid p { margin: 6px 0 0; }
+.advisor-math__disclosure, .advisor-math__disclosures details { margin-top: 12px; border-top: 1px solid var(--hairline); }
+.advisor-math__disclosure summary, .advisor-math__disclosures summary { padding: 9px 0; cursor: pointer; color: var(--prussian-navy); font-family: var(--font-ui); font-size: 12px; font-weight: 600; }
+.advisor-math__disclosure summary:focus-visible, .advisor-math__disclosures summary:focus-visible { outline: 2px solid var(--steel-blue); outline-offset: 2px; }
+.advisor-math__disclosure p { margin: 8px 0 0; }
+
+.advisor-math__ledger { padding-top: 14px; border-top: 1px solid var(--hairline); }
+.advisor-math__table-scroll { overflow-x: auto; }
+.advisor-math__table-scroll:focus-visible { outline: 2px solid var(--steel-blue); outline-offset: 2px; }
+.advisor-math table { width: 100%; min-width: 700px; border-collapse: collapse; font-family: var(--font-ui); font-size: 12.5px; font-variant-numeric: tabular-nums; }
+.advisor-math th, .advisor-math td { padding: 8px 10px; border-bottom: 1px solid var(--hairline); color: var(--ink-primary); text-align: left; white-space: nowrap; }
+.advisor-math thead th { color: var(--ink-muted); font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; border-bottom: 1px solid var(--control-line); }
+.advisor-math tbody th { font-weight: 600; }
+.advisor-math__row--gbm th, .advisor-math__symbol--gbm { color: var(--frontier-gbm); }
+.advisor-math__equation--gbm { color: var(--frontier-gbm); }
+.advisor-math__equation--bootstrap { color: var(--frontier-bootstrap); }
+.advisor-math__equation--fattail { color: var(--frontier-fattail); }
+.advisor-math__equation--regime { color: var(--frontier-regime); }
+.advisor-math__row--bootstrap th, .advisor-math__symbol--bootstrap { color: var(--frontier-bootstrap); }
+.advisor-math__row--fattail th, .advisor-math__symbol--fattail { color: var(--frontier-fattail); }
+.advisor-math__row--regime th, .advisor-math__symbol--regime { color: var(--frontier-regime); }
+
+.advisor-math__evidence { padding-top: 14px; border-top: 1px solid var(--hairline); }
+.advisor-math__section-heading { display: flex; align-items: baseline; gap: 10px; }
+.advisor-math__section-heading h4 { font-family: var(--font-display); font-size: 14px; color: var(--prussian-navy); }
+.advisor-math__not-current, .advisor-math__comparison-state, .advisor-math__metric-skeleton, .advisor-math__skeleton { color: var(--ochre-ink); font-family: var(--font-data); font-size: 11px; }
+.advisor-math__metrics { display: grid; grid-template-columns: repeat(3, minmax(130px, 1fr)); gap: 10px; margin: 10px 0 0; }
+.advisor-math__metrics div { padding: 9px 11px; border: 0; border-top: 2px solid var(--control-line); background: var(--ivory-raised); }
+.advisor-math__metrics dt { color: var(--ink-muted); font-size: 11.5px; }
+.advisor-math__metrics dd { margin: 4px 0 0; color: var(--ink-primary); font-family: var(--font-data); font-size: 15px; font-weight: 600; }
+.advisor-math__metric-note { margin: 8px 0 0; color: var(--ink-muted); font-size: 12px; line-height: 1.4; }
+.advisor-math__comparison, .advisor-math__regime-evidence { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--hairline); }
+.advisor-math__comparison .advisor-math__table-scroll { margin-top: 8px; }
+.advisor-math__regime-evidence > p { max-width: 74ch; margin: 8px 0 0; color: var(--ink-muted); font-size: 13px; line-height: 1.45; }
+.advisor-math__metrics--frontier { margin-top: 10px; }
+.advisor-math__robust-floor { color: var(--ink-primary) !important; font-weight: 500; }
+.advisor-math__text-action { padding: 0; border: 0; background: transparent; color: var(--steel-blue); font: inherit; font-weight: 600; text-decoration: underline; cursor: pointer; }
+.advisor-math__text-action:focus-visible { outline: 2px solid var(--steel-blue); outline-offset: 2px; }
+.advisor-math__disclosures { margin-bottom: 18px; }
+.advisor-math__disclosures dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 10px; color: var(--ink-muted); font-size: 13px; line-height: 1.4; }
+.advisor-math__disclosures dt { color: var(--prussian-navy); font-family: var(--font-data); font-weight: 600; }
+.advisor-math__disclosures dd { margin: 0; }
+.advisor-math__disclosures table { min-width: 640px; margin-bottom: 10px; }
+.advisor-math__parameter-note, .advisor-math__footer-note { color: var(--ink-muted); font-family: var(--font-data); font-size: 11px !important; }
+.advisor-math__footer-note { margin: 0 22px 20px; }
+.advisor-math__formula-change { transition: color 180ms ease-out; }
+
+@media (max-width: 1180px) {
+  .advisor-math { width: 100%; }
+}
+@media (max-width: 720px) {
+  .advisor-math { border-radius: 3px; }
+  .advisor-math__header { display: block; padding: 16px; }
+  .advisor-math__status { margin-top: 12px; max-width: none; }
+  .advisor-math__constant, .advisor-math__quick-swap, .advisor-math__workbench, .advisor-math__ledger, .advisor-math__evidence, .advisor-math__disclosures { margin-right: 16px; margin-left: 16px; }
+  .advisor-math__parameter-grid { grid-template-columns: 1fr; gap: 12px; }
+}
+@media (max-width: 600px) {
+  .advisor-math { width: 100%; }
+  .advisor-math__constant, .advisor-math__quick-swap, .advisor-math__workbench, .advisor-math__ledger, .advisor-math__evidence, .advisor-math__disclosures { margin-right: 12px; margin-left: 12px; }
+  .advisor-math__metrics { grid-template-columns: 1fr; }
+  .advisor-math__quick-swap .segmented { max-width: none; }
+  .advisor-math__quick-swap .segmented__btn { min-height: 40px; }
+  .advisor-math__workbench-heading { align-items: flex-start; flex-wrap: wrap; }
+  .advisor-math__execution { width: 100%; margin-left: 28px; }
+}
+@media (max-height: 560px) and (min-aspect-ratio: 4/3) {
+  .advisor-math { width: 100%; }
+  .advisor-math__header { padding-block: 12px; }
+  .advisor-math__constant, .advisor-math__quick-swap, .advisor-math__workbench, .advisor-math__ledger, .advisor-math__evidence, .advisor-math__disclosures { margin-top: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .advisor-math__status, .advisor-math__formula-change { transition: none; }
+}

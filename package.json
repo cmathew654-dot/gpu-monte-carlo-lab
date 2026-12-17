@@ -1,0 +1,53 @@
+{
+  "name": "gpu-monte-carlo-lab",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "check": "npm run lint && npm run test:sim && npm run test:gauntlet && npm run test:stats && npm run test:validate && npm run test:frontier && npm run test:frontier-validate && npm run test:regime && npm run test:probe-launcher && npm run test:triangulation && npm run build",
+    "test:sim": "esbuild src/validation/cpuSim.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/cpuSim.test.bundle.mjs && node node_modules/.tmp/cpuSim.test.bundle.mjs",
+    "test:gauntlet": "esbuild src/sim/gauntlet/gauntlet.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/gauntlet.test.bundle.mjs && node node_modules/.tmp/gauntlet.test.bundle.mjs && esbuild src/sim/gauntlet/gauntletViz.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/gauntletViz.test.bundle.mjs && node node_modules/.tmp/gauntletViz.test.bundle.mjs",
+    "test:stats":"esbuild src/sim/stats/stats.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/stats.test.bundle.mjs && node node_modules/.tmp/stats.test.bundle.mjs && esbuild src/sim/stats/snapStats.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/snapStats.test.bundle.mjs && node node_modules/.tmp/snapStats.test.bundle.mjs",
+    "test:validate": "esbuild src/validation/validate.ts --bundle --platform=node --format=esm --outfile=node_modules/.tmp/validate.bundle.mjs && node node_modules/.tmp/validate.bundle.mjs",
+    "test:frontier": "esbuild src/sim/frontier/modelComparison.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/modelComparison.test.bundle.mjs && node node_modules/.tmp/modelComparison.test.bundle.mjs && esbuild src/sim/frontier/capacity.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/capacity.test.bundle.mjs && node node_modules/.tmp/capacity.test.bundle.mjs && esbuild src/sim/frontier/computeFrontier.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/computeFrontier.test.bundle.mjs && node node_modules/.tmp/computeFrontier.test.bundle.mjs && esbuild src/store/frontierStore.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/frontierStore.test.bundle.mjs && node node_modules/.tmp/frontierStore.test.bundle.mjs && esbuild src/scene/gpuWorkCoordinator.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/gpuWorkCoordinator.test.bundle.mjs && node node_modules/.tmp/gpuWorkCoordinator.test.bundle.mjs && esbuild src/sim/frontier/gpuFrontier.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/gpuFrontier.test.bundle.mjs && node node_modules/.tmp/gpuFrontier.test.bundle.mjs && esbuild src/sim/frontier/cpuFrontier.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/cpuFrontier.test.bundle.mjs && node node_modules/.tmp/cpuFrontier.test.bundle.mjs && esbuild src/sim/frontier/frontierWorkerClient.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/frontierWorkerClient.test.bundle.mjs && node node_modules/.tmp/frontierWorkerClient.test.bundle.mjs && esbuild src/ui/frontierPresentation.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/frontierPresentation.test.bundle.mjs && node node_modules/.tmp/frontierPresentation.test.bundle.mjs && esbuild src/ui/AdvisorLensNav.test.mjs --bundle --platform=node --format=esm --packages=external --outfile=node_modules/.tmp/AdvisorLensNav.test.bundle.mjs && node node_modules/.tmp/AdvisorLensNav.test.bundle.mjs && esbuild src/ui/RobustnessFrontierPanel.test.mjs --bundle --platform=node --format=esm --packages=external --outfile=node_modules/.tmp/RobustnessFrontierPanel.test.bundle.mjs && node node_modules/.tmp/RobustnessFrontierPanel.test.bundle.mjs && esbuild src/ui/robustnessCopy.test.mjs --bundle --platform=node --format=esm --packages=external --outfile=node_modules/.tmp/robustnessCopy.test.bundle.mjs && node node_modules/.tmp/robustnessCopy.test.bundle.mjs",
+    "test:frontier-validate": "esbuild src/validation/frontierValidate.ts --bundle --platform=node --format=esm --outfile=node_modules/.tmp/frontierValidate.bundle.mjs && node node_modules/.tmp/frontierValidate.bundle.mjs && esbuild src/validation/regimeValidate.ts --bundle --platform=node --format=esm --outfile=node_modules/.tmp/regimeValidate.bundle.mjs && node node_modules/.tmp/regimeValidate.bundle.mjs",
+    "build:regime-calibration": "esbuild scripts/buildRegimeCalibration.ts --bundle --platform=node --format=esm --outfile=node_modules/.tmp/buildRegimeCalibration.mjs && node node_modules/.tmp/buildRegimeCalibration.mjs",
+    "check:regime-calibration": "esbuild scripts/buildRegimeCalibration.ts --bundle --platform=node --format=esm --outfile=node_modules/.tmp/buildRegimeCalibration.mjs && node node_modules/.tmp/buildRegimeCalibration.mjs --check",
+    "test:regime": "esbuild src/sim/regime/series.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/regime-series.test.bundle.mjs && node node_modules/.tmp/regime-series.test.bundle.mjs && esbuild src/sim/regime/hmm.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/regime-hmm.test.bundle.mjs && node node_modules/.tmp/regime-hmm.test.bundle.mjs && esbuild src/sim/regime/runtime.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/regime-runtime.test.bundle.mjs && node node_modules/.tmp/regime-runtime.test.bundle.mjs && npm run check:regime-calibration",
+    "test:probe-launcher": "node probe/launcherPaths.test.mjs",
+    "test:compute-probe": "node probe/computeProbeCheck.test.mjs && node probe/run-compute-probe.mjs",
+    "test:triangulation": "esbuild src/sim/model/triangulation.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/triangulation.test.bundle.mjs && node node_modules/.tmp/triangulation.test.bundle.mjs && esbuild src/store/triStats.test.mjs --bundle --platform=node --format=esm --outfile=node_modules/.tmp/triStats.test.bundle.mjs && node node_modules/.tmp/triStats.test.bundle.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@react-three/fiber": "^9.6.1",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "three": "0.185.1",
+    "zustand": "^5.0.14"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.39.1",
+    "@types/node": "^24.10.1",
+    "@types/react": "^19.2.5",
+    "@types/react-dom": "^19.2.3",
+    "@types/three": "0.185.0",
+    "@vitejs/plugin-react": "^5.1.1",
+    "autoprefixer": "^10.4.23",
+    "eslint": "^9.39.1",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-refresh": "^0.4.24",
+    "globals": "^16.5.0",
+    "plugin-inspect-react-code": "^1.0.3",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.19",
+    "tailwindcss-animate": "^1.0.7",
+    "tw-animate-css": "^1.4.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.46.4",
+    "vite": "^7.2.4"
+  }
+}
