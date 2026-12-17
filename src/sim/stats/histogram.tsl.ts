@@ -31,7 +31,7 @@
  *      atomicMin/atomicMax of floatBitsToUint(max(wealth,0)) (bit order ==
  *      float order for non-negative floats → exact min/max), atomic
  *      failed counter, failure-step histogram (pathFailed−1 per the
- *      Agent-2 contract), and the max-drawdown histogram (range-free,
+ *      simulation buffer contract), and the max-drawdown histogram (range-free,
  *      linear [0,1] bins).
  *   3. computeStatsHistogram — PATHS_MAX threads gated by uActiveN:
  *      terminal-wealth histogram, WEALTH_BINS log-spaced bins over the

@@ -2,7 +2,8 @@
  * buffers.ts — FROZEN GPU storage-buffer + uniform contract (spec §3.1, §3.4).
  * Module owner: the simulation core. Downstream modules read, never write (spec §5).
  *
- * FROZEN AFTER COMMIT. Any change here gates Agents 3–6 — coordinate first.
+ * FROZEN AFTER COMMIT. Buffer layout is frozen across GPU shaders, stats
+ * readback, and worker consumers; update all consumers together.
  *
  * Layout (all per-path buffers at PATHS_MAX; allocate-once, never resized —
  * the active path count is the `uActiveN` uniform, spec §3.8 trap 3):
@@ -86,8 +87,7 @@ export const pathBlockRet = instancedArray(PATHS_MAX, 'float');
 
 /**
  * Decimated per-path trajectory history (AMENDMENTS A1+A2 — docs/CONTRACTS.md
- * §9; the ONE sanctioned exception to the frozen-contract rule, authorized
- * by the orchestrator so the visualization module can render the cone of outcomes).
+ * §9; explicit interface extension so the visualization module can render the cone of outcomes).
  *
  * Slot addressing (path-major, padded): pathIndex·SNAP_MAX + snapIndex.
  *   snapshot 0     = initial wealth (initPaths)

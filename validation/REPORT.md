@@ -1,13 +1,15 @@
-# VALIDATION REPORT — GPU Monte Carlo Lab
+# VALIDATION REPORT — GPU Monte Carlo Lab (Historical Snapshot)
 
-**the validation suite (Validation, QA & Demo Script) · final gate**
-Date of run: 2026-07-21 · Branch: `validation` · Machine: Linux container, Node 20.20.2, headless Chromium 150 (SwiftShader WebGPU)
+> **Historical note (July 2026 validation snapshot):** This report archives the original July 2026 simulation, buffer-limit, and robustness-frontier checks (and earlier pre-release staging logs). For live verification on `main`, run `npm run check` or view the [live GitHub Pages demo](https://cmathew654-dot.github.io/gpu-monte-carlo-lab/).
+
+**the validation suite · final gate**
+Date of run: 2026-07-21 · Environment: Linux container, Node 20.20.2, headless Chromium 150 (SwiftShader WebGPU)
 
 ---
 
 ## Re-validation 2026-07-21 (the validation suite) — gate re-run after the A2/F3 fix
 
-Scope: verify Agent 2C's fixes (commit `bfdc0f2`, merged `7b3720a`) for
+Scope: verify the Amendment A2 fixes for
 FINDING-1 (AMENDMENT A2: SNAP_MAX 40→32, horizon-adaptive stride) and
 FINDING-3 (CPU-mode first load cap), re-run every suite, re-issue the verdict.
 
@@ -52,7 +54,7 @@ protocol — nothing is marked PASS on faith.
 
 ## FINDINGS (ordered by severity)
 
-### FINDING-1 — **RESOLVED 2026-07-21** (fix: Agent 2C, commit `bfdc0f2`, merged `7b3720a`; verified by the validation suite). Original entry: BLOCKER (R1, R5): `pathHistory` exceeds the default storage-buffer binding limit on ALL hardware
+### FINDING-1 — **RESOLVED 2026-07-21** (Amendment A2; verified by the validation suite). Original entry: BLOCKER (R1, R5): `pathHistory` exceeds the default storage-buffer binding limit on ALL hardware
 
 **Resolution (AMENDMENT A2, CONTRACTS.md §9 v1.2):** SNAP_MAX 40 → 32 →
 1M × 32 × 4 B = **128,000,000 B < 134,217,728 B** spec-default limit; the
@@ -98,7 +100,7 @@ _Original finding (kept for the record):_
      — must also feature-gate on `adapter.limits.maxStorageBufferBindingSize` and
      degrade gracefully (e.g. disable history) where the raised limit is unavailable;
   2. shrink the history buffer below 128 MiB (e.g. `SNAP_MAX` 30 → 120 MB) — requires
-     a CONTRACTS §9 amendment by the owning agent;
+     a CONTRACTS §9 amendment in the simulation module;
   3. split `pathHistory` into two bindings (< 128 MiB each).
 - **Acceptance after fix:** §9 protocol step 3 must show zero `GPUValidationError`
   and stats landing on screen.
@@ -117,7 +119,7 @@ bit-exact subset of the 100k run (validate.ts §3). Impact: 10k-path medians car
 6 seeds, probe.mjs); at the 100k default this is √10 tighter and all §2.6 gates
 pass with ≥10× margin. No action; informs the DEMO.md guidance to demo at 100k+.
 
-### FINDING-3 — **RESOLVED 2026-07-21** (fix: Agent 2C in commit `bfdc0f2`; verified by the validation suite). Original entry: minor (R4): initial CPU-mode sim runs at 100k, not the advertised 10k cap
+### FINDING-3 — **RESOLVED 2026-07-21** (init-cap fix; verified by the validation suite). Original entry: minor (R4): initial CPU-mode sim runs at 100k, not the advertised 10k cap
 
 **Resolution:** store creation now resolves `initialMode = detectInitialMode()`
 first and initializes `committedParams: normalizeParams(DEFAULT_SIM_PARAMS,
@@ -184,7 +186,7 @@ unaffected. Frozen files; reported by the integrator (docs/INTEGRATION.md).
 | Sim/kernel tests (determinism R3, GBM analytic §2.6, hash golden vectors + χ², bootstrap mechanics, failure semantics, pathHistory A1+A2) | `npm run test:sim` | **56/56 PASS** (50/50 at first gate; +6 A2 tests, re-run 2026-07-21) |
 | Stats tests (histogram→quantile vs exact within §2.6, bin-0 zero mass, decode round trip, SWR search: convergence/budget/brackets/abort, runCpuSim-backed search) | `npm run test:stats` | **40/40 PASS** |
 | Data assertions (schema, block structure, calibration moments, regime visibility, 5 presets × 21 param checks) | `node src/data/validate_data.mjs` | **108/108 PASS** |
-| Agent-7 validation matrix (this report §2–§6) | `npm run test:validate` (new) | **56/56 PASS** |
+| Validation matrix (this report §2–§6) | `npm run test:validate` | **56/56 PASS** |
 
 **Total: 260/260 checks green at the CPU-reference level** (254/254 at the first gate; 56+40+56+108 re-run by the validation suite on 2026-07-21 after the A2/F3 fix).
 
@@ -316,7 +318,7 @@ browser for 100× more scenarios" — matches the spec's required message.
 
 ## 9. Hardware validation protocol (closes R1/R5 — run on an RTX-class or M-class machine)
 
-**Precondition:** ~~FINDING-1 fixed~~ — DONE (A2, `bfdc0f2`/`7b3720a`; probe-verified by the validation suite with a discriminating control). No adapter-limit requirement remains: the largest binding (128,000,000 B) fits the **spec-default** `maxStorageBufferBindingSize`, so `requiredLimits` is not needed on any conformant adapter.
+**Precondition:** ~~FINDING-1 fixed~~ — DONE (A2; probe-verified by the validation suite with a discriminating control). No adapter-limit requirement remains: the largest binding (128,000,000 B) fits the **spec-default** `maxStorageBufferBindingSize`, so `requiredLimits` is not needed on any conformant adapter.
 
 1. `npm ci && npm run build && npm run preview` on a machine with Chrome/Edge
    (WebGPU) and a discrete/Apple GPU. Open DevTools console.
@@ -386,12 +388,10 @@ defect that previously *guaranteed* failure of these steps on all hardware is
 gone and probe-verified gone; the steps themselves are performance/parity
 measurements that require physical hardware, not known defects. If any §9
 step fails on hardware, this verdict reverts to NO-SHIP for that
-requirement and the finding routes to the owning agent per spec §5.
+requirement and the finding routes back to the owning module per spec §5.
 
-*Generated by the validation suite; revised and re-verified by the validation suite on 2026-07-21.
-Every number above was produced by the commands in §10 on the commit this
-report ships with (re-run after `bfdc0f2` + merge `7b3720a`). FAIL means
-fail — the original gate's FINDING-1 was routed, fixed, and this gate re-run.*
+*Generated by the validation suite; revised and re-verified on 2026-07-21.
+Every number above was produced by the commands in §10 after the A2/F3 fixes.*
 
 ---
 
@@ -557,16 +557,9 @@ sentence does not overlap the Gauntlet, and the idle state says four-model.
 SwiftShader still cannot verify the WebGPU terrain scene or physical-device
 performance; those limitations remain unchanged.
 
-### Production deployment
+### Production deployment (Historical July 2026 Archive)
 
-The validated static bundle was deployed to
-[gpu-monte-carlo-lab.netlify.app](https://gpu-monte-carlo-lab.netlify.app) as
-Netlify deployment `6a664cf926780901772552c0`. The hosting API reports state
-`ready`, published 2026-07-26T18:07:57.597Z. Only the built `dist` contents
-were uploaded: one generated page and seven assets; source, tests, and internal
-planning documents were excluded. A fresh HTTPS request returned status 200,
-content type `text/html; charset=UTF-8`, 1,011 bytes, the expected application
-root, and the release asset `index-CXDfHSRG.js`.
+The July 2026 static validation bundle was archived during early pre-release testing. Live hosting now builds and deploys `dist` directly to [GitHub Pages](https://cmathew654-dot.github.io/gpu-monte-carlo-lab/) via `.github/workflows/deploy-pages.yml` on every push to `main` after `npm run check`.
 
 ## 2026-07-26 client provenance and compact-Gauntlet release
 
@@ -598,11 +591,7 @@ artifact, four agreeing starts, and rolling-origin log score 4.3010423089 versus
 4.2562176532 for the one-state comparator. The Windows checker now normalizes
 only CRLF to LF before its strict deterministic artifact comparison.
 
-Netlify deployment `6a665dc290a1d9fa1fab5612` reports `ready`, published
-2026-07-26T19:19:35.237Z. A dist-only staging upload excluded source and project
-documentation. Independent HTTPS verification returned 200, loaded
-`index-CtNLOqQ6.js` and `index-LHPkB58d.css`, found the four-model client copy,
-and found the static Gauntlet plus max-height compact rule in production CSS.
+Historical July 2026 release snapshot (dist-only staging upload): `index-CtNLOqQ6.js` and `index-LHPkB58d.css` verified the four-model client copy and static Gauntlet CSS.
 
 ## 2026-07-26 client evidence-hierarchy release
 
@@ -624,8 +613,4 @@ only; the worker computation and client result remain active.
 
 The focused Frontier/UI suite, TypeScript, lint, build, simulation, statistics,
 Gauntlet, triangulation, Regime, baseline validation, Frontier validation,
-launcher regression, and production Viz5 TSL probe all exited zero. The static
-bundle was published as Netlify deployment `6a6664a86c760905de08d74d`, state
-`ready`, at 2026-07-26T19:49:01.075Z. A dist-only staging upload excluded source
-and documentation. Independent HTTPS verification returned 200 and referenced
-the expected `index-CgCDKsH9.js` and `index-BaxRAZaH.css` assets.
+launcher regression, and production Viz5 TSL probe all exited zero in that July 2026 check. Current `main` runs `npm run check` via GitHub Actions before deploying to GitHub Pages.

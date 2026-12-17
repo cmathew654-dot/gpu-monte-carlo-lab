@@ -86,7 +86,7 @@ export function packBootstrapBlocks(
 
 /**
  * Parse the historicalReturns.json shape into packed block data.
- * Tolerates the Agent-1 placeholder (blockCount 0, empty blocks) by
+ * Tolerates an empty bootstrap placeholder (blockCount 0, empty blocks) by
  * returning null — callers must then refuse Model B until real data ships.
  */
 export function parseBootstrapBlocksFile(json: BootstrapBlocksFile): BootstrapBlocksData | null {

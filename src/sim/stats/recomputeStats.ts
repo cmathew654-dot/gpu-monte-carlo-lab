@@ -1,5 +1,5 @@
 /**
- * recomputeStats.ts — orchestrator-facing stats API (spec §4.3 task 6).
+ * recomputeStats.ts — top-level stats API (spec §4.3 task 6).
  * Module owner: the stats module.
  *
  * The integrator (the UI layer / App wiring) calls:

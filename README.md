@@ -58,9 +58,9 @@ Regime-t produces the highest result in this fixture. Persistence tests a differ
 
 ## What you're looking at
 
-**Restrained 4-model landing stage.** Opens directly on *"Everyone uses Monte Carlos. They aren't all the same."*—showing the four-engine survival spread (`Volatility Regimes`, `Historical 1926–2025`, `Bell Curve GBM`, `Fat-Tail Student-t`), `48` sample trajectories, right-margin terminal wealth histogram, vertical `pointerX` scrubber tooltip, and single-row decision levers (`Work +3 yrs`, `Trim -$500/mo`, `4-Model 90% Floor`, `Bond-Panic (100%→40%)`, and inline `Edit Plan`).
+**Compare projections across four return models.** Inspect the assumptions behind each engine (`Volatility Regimes`, `Historical 1926–2025`, `Bell Curve GBM`, and `Fat-Tail Student-t`), scrub any retirement year to compare median outcomes, and see how a spending adjustment, retirement delay (`+3 yrs`), or equity/bond glidepath changes survival across every model at once.
 
-**Inspect the Guts (`[G]`) & Client Deliverables.** Slide open the inspection drawer for **1926–2025 History** (interactive 100-year horizon heatmap and six clickable historical crash cards), clickable **Spend × Model Matrix** (`P10–P90` cone drilldowns with direct spend-apply buttons), and **Engine & Math** (full `100K`-path frontier search, model equations, and full parameter controls). Export a printable **Client 1-Pager** stress brief or press **A** for **Client view** with the `100`-tile Fate Grid.
+**Audit the assumptions & export a client brief.** Open the detail drawer (`[G]`) to explore the 100-year sequence heatmap (`1926–2025`) with clickable historical crash curves, click any cell in the **Spend × Model Matrix** to inspect its P10–P90 distribution and unfunded shortfall, or run the full 100K-path Robustness Frontier. Export a printable **Client 1-Pager** stress brief or press **A** for **Client view** with the `100`-tile Fate Grid.
 
 The primary simulation supports up to 1,000,000 paths via headless WebGPU
 compute shaders (`three.js` TSL). Non-WebGPU browsers use the 10,000-path CPU
@@ -170,7 +170,7 @@ multi-stat model triangulation, the six-cohort Historical Gauntlet,
 magnitude-of-failure presentation, the Robustness Frontier, and its
 frontier-only Regime-t lens.
 
-I still need to publish the demo evidence and run the physical-GPU protocol. I need data beyond the United States before making geographic claims.
+Deterministic CPU parity tests (`npm run check`) run in GitHub Actions on every push; physical-GPU benchmark timings vary by client browser and discrete GPU hardware, and international return datasets remain unmodeled.
 
 ## Development and verification
 
@@ -202,8 +202,7 @@ creates a production bundle.
   assumptions, Regime-t calibration, and limitations.
 - [docs/AMENDMENT_A6.md](docs/AMENDMENT_A6.md): the four-model Frontier and
   Regime-t runtime/acceptance contract.
-- [validation/REPORT.md](validation/REPORT.md): independent QA findings and
-  ship gate.
+- [validation/REPORT.md](validation/REPORT.md): historical July 2026 validation snapshot and gate notes (`npm run check` verifies current `main`).
 - `src/sim/frontier/`: four-model capacity search and CPU/GPU adapters;
   `src/sim/regime/`: calibration artifact, HMM, runtime, and acceptance gates;
   `src/sim/gauntlet/`: deterministic historical-cohort replay.

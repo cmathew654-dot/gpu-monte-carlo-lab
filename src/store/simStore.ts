@@ -2,10 +2,10 @@
  * simStore.ts — Zustand store for the GPU Monte Carlo Lab.
  *
  * FROZEN CONTRACT (spec §4.1 task 6 / §5 conflict rules):
- * The `SimParams` and `SimStats` interfaces below are FROZEN. Other agents
- * (2, 3, 5, 6, 7) build against this exact shape. Do not rename, retype, or
- * reorder fields. the UI layer EXTENDS the store with actions but must not change
- * these interfaces or the defaults' semantics.
+ * The `SimParams` and `SimStats` interfaces below are FROZEN. Downstream
+ * simulation, worker, and UI modules consume these interfaces read-only. Do not rename, retype, or
+ * reorder fields. The UI layer extends the store with actions without altering
+ * these interfaces or default semantics.
  *
  * the UI layer extension (spec §4.6 task 3): action surface + a 150 ms debounced
  * param-commit. UI writes `params` live (slider drags stay 60 fps responsive)

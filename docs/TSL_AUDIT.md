@@ -4,7 +4,7 @@
 against the installed packages in `node_modules`, plus type-declaration grep and the
 three.js GitHub `r185` tag examples (`webgpu_compute_particles.html`) as ground truth.
 
-This document supersedes the speculative parts of spec §3.0. All agents MUST code
+This document supersedes the speculative parts of spec §3.0. All modules must code
 against the pinned versions below.
 
 ## Pinned versions
@@ -55,7 +55,7 @@ and by presence in `node_modules/@types/three/src/Three.TSL.d.ts`:
 | `SpriteNodeMaterial` | function (class) | ✅ | **PASS** |
 | `PostProcessing` | function (class) | ✅ | **PASS** (WebGPU-native post chain) |
 
-## DRIFT FOUND — two mappings all agents must use
+## DRIFT FOUND — two required interface mappings
 
 ### 1. Readback API: it is NOT `readback`/`readbackAsync`
 
@@ -119,7 +119,7 @@ Verified against `@react-three/fiber@9.6.1` type declarations
 3. Compute dispatch (the simulation core): `renderer.compute(node)` or
    `await renderer.computeAsync(node)` — both present in r185 (`Renderer.d.ts`
    line 958). r185 examples call `renderer.compute(computeInit)` after `init()`.
-4. **Type cast needed:** R3F types `state.gl` as `THREE.WebGLRenderer`. Agents
+4. **Type cast needed:** R3F types `state.gl` as `THREE.WebGLRenderer`. Callers
    accessing `computeAsync` / `getArrayBufferAsync` must cast:
    `useThree((s) => s.gl) as unknown as WebGPURenderer`.
 5. JSX catalogue: `SpriteNodeMaterial` is not in R3F's default catalogue (it comes

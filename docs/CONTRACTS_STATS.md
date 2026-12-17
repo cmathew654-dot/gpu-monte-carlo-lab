@@ -2,7 +2,7 @@
 
 **Namespace addition.** This document extends (never modifies)
 `docs/CONTRACTS.md` per the spec §5 conflict rules. Owner: the stats module.
-Consumers: Agents 6 (integration), 7 (validation). Ground truth:
+Consumers: UI integration and validation modules. Ground truth:
 three@0.185.1 (r185), docs/TSL_AUDIT.md.
 
 ---
@@ -30,7 +30,7 @@ Evidence in the pinned three@0.185.1:
 The CPU builder (`buildHistogramsFromPaths` in cpuReference.ts) remains as
 (a) the Node-test fixture and (b) the standing §2.5 fallback.
 
-## 2. Stats buffer layout (Agent-3-owned, single readback source)
+## 2. Stats buffer layout (stats module-owned, single readback source)
 
 One packed atomic uint32 buffer, `statsBuffer` in
 `src/sim/stats/histogram.tsl.ts` — 995 uints ≈ 3.9 kB:
@@ -60,7 +60,7 @@ log-space in-bin interpolation is near-exact for lognormal-ish tails.
 Min/max come from order-preserving float-bit atomics — no extra readback
 (pass 3 reads slots 0/1 GPU-side via `atomicLoad`).
 
-## 3. recomputeStats signature (orchestrator-facing, spec §4.3 task 6)
+## 3. recomputeStats signature (public stats API, spec §4.3 task 6)
 
 ```ts
 export async function recomputeStats(

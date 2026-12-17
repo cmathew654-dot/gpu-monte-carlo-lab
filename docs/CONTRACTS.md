@@ -1,13 +1,12 @@
 # CONTRACTS.md — Frozen Kernel Contracts (the simulation core)
 
-**Status: FROZEN at commit of this file — contract v1.1.** Module owner: the simulation core. downstream modules read, never write. Changes require orchestrator
-arbitration (spec §5).
+**Status: FROZEN at commit of this file — contract v1.1.** Module owner: the simulation core. Downstream modules read, never write. Interface changes require a contract amendment (spec §5).
 
 **v1.1 (branch `kernel-history`):** AMENDMENT A1 adds the `pathHistory`
 decimated trajectory buffer (§9), its two uniforms (§2), and the matching
-additive `runCpuSim` history fields (§6) — the ONE sanctioned exception to
-the frozen-contract rule, authorized by the orchestrator at the visualization module's
-request (the cone-of-outcomes visual needs true path trajectories, which
+additive `runCpuSim` history fields (§6) — the sanctioned extension to
+the frozen-contract rule added for the visualization module
+(the cone-of-outcomes visual needs true path trajectories, which
 the terminal-state-only buffers cannot provide). **Every other section and
 guarantee of v1.0 remains FROZEN and byte-stable.**
 
@@ -269,7 +268,7 @@ All ArrayBuffers are transferred (zero-copy). Callers discard stale
 
 Must load via `parseBootstrapBlocksFile()` / `packBootstrapBlocks()`
 (`src/sim/model/bootstrap.ts`) with **no transformation** (§4.5 acceptance).
-The Agent-1 placeholder (`blockCount: 0, blocks: []`) parses to `null` —
+An empty bootstrap placeholder (`blockCount: 0, blocks: []`) parses to `null` —
 Model B must refuse to run until real data ships (`runSimulation`/`runCpuSim`
 throw on missing data). `makeSyntheticBootstrapBlocks()` exists for tests only.
 
@@ -295,12 +294,11 @@ throw on missing data). `makeSyntheticBootstrapBlocks()` exists for tests only.
    one-time cost, guarantees known state if a later run raises pathCount.
 9. **hash is validated, not trusted** (§3.8 trap 6): 10⁶-sample χ² test in
    `src/validation/cpuSim.test.mjs` (`npm run test:sim`).
-10. **AMENDMENT A1: `pathHistory` added** (v1.1, orchestrator-authorized at
+10. **AMENDMENT A1: `pathHistory` added** (v1.1, added at
     the visualization module's request) — the terminal-state-only buffers of v1.0 cannot
     render the cone-of-outcomes trajectory fan. See §9. All v1.0 buffers,
     uniforms, semantics, and signatures are unchanged.
-11. **AMENDMENT A2: `SNAP_MAX` 40 → 32, horizon-adaptive stride** (v1.2,
-    orchestrator-authorized) — A1's 160 MB `pathHistory` binding exceeded
+11. **AMENDMENT A2: `SNAP_MAX` 40 → 32, horizon-adaptive stride** (v1.2) — A1's 160 MB `pathHistory` binding exceeded
     the WebGPU spec-default `maxStorageBufferBindingSize` (128 MiB) and
     failed bind-group creation on every adapter. 128 MB fits the default
     limit; `uSnapStride` adapts to the horizon so 32 slots still cover 40y.
@@ -328,14 +326,13 @@ throw on missing data). `makeSyntheticBootstrapBlocks()` exists for tests only.
 
 ## 9. `pathHistory` — decimated trajectory buffer (AMENDMENT A1, v1.1; AMENDMENT A2, v1.2)
 
-**Authorized exception to the frozen-contract rule.** Requested by the visualization module
-(visualization), approved by the orchestrator, executed by Agent 2B as the
-owning agent. Purpose: render true path trajectories (the cone of outcomes
+**Authorized exception to the frozen-contract rule.** Added for the visualization module.
+Purpose: render true path trajectories (the cone of outcomes
 fanning across the horizon), which the v1.0 terminal-state buffers cannot
 express. Single source of truth for the slot math: `src/sim/model/history.ts`
 (pure TS, shared by GPU layout, kernels, and cpuSim).
 
-**AMENDMENT A2 (v1.2, orchestrator-authorized, Agent 2C).** A1 sized the
+**AMENDMENT A2 (v1.2, binding-limit fix).** A1 sized the
 buffer at SNAP_MAX = 40 → 1M × 40 × 4 B = **160,000,000 B**, which exceeds
 the WebGPU **spec-default** `maxStorageBufferBindingSize` (134,217,728 B =
 128 MiB). three r185 passes `requiredLimits: {}` by default and no raised
