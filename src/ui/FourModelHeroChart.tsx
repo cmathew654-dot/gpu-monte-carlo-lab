@@ -28,7 +28,7 @@ function fmtUsdShort(v: number): string {
   return `$${Math.round(v)}`;
 }
 
-const CHART = { W: 1020, H: 365, pad: { t: 22, r: 158, b: 30, l: 58 } };
+const CHART = { W: 1060, H: 365, pad: { t: 28, r: 192, b: 30, l: 58 } };
 
 export function FourModelHeroChart({
   snapshot,
@@ -42,6 +42,7 @@ export function FourModelHeroChart({
   const [lockedModel, setLockedModel] = React.useState<FrontierModelKey | null>(null);
   const [showGhosts, setShowGhosts] = React.useState(true);
   const [hoverSnapIdx, setHoverSnapIdx] = React.useState<number | null>(null);
+  const [hoverBin, setHoverBin] = React.useState<number | null>(null);
   const svgRef = React.useRef<SVGSVGElement | null>(null);
   const [svgClientWidth, setSvgClientWidth] = React.useState(960);
 
@@ -142,9 +143,34 @@ export function FourModelHeroChart({
   );
 
   const bins = bandModel.densityBins;
-  const maxBin = Math.max(0.06, ...bins);
+  const nSurvBins = Math.max(1, bins.length - 1);
+  const maxSurvBin = Math.max(0.01, ...bins.slice(1));
   const binStepY = ph / Math.max(1, bins.length);
   const failFrac = bins[0] ?? 0;
+  const binRange = (b: number): { lo: number; hi: number | null; label: string } => {
+    if (b === 0) return { lo: 0, hi: 0, label: 'Depleted ($0)' };
+    const loNorm = (b - 1) / nSurvBins;
+    const hiNorm = b / nSurvBins;
+    const lo = pivot * (Math.pow(10, loNorm * logDen) - 1);
+    if (b === bins.length - 1) {
+      return { lo, hi: null, label: `${fmtUsdShort(lo)}+` };
+    }
+    const hi = pivot * (Math.pow(10, hiNorm * logDen) - 1);
+    return { lo, hi, label: `${fmtUsdShort(lo)}–${fmtUsdShort(hi)}` };
+  };
+  let peakBinIdx = 1;
+  for (let b = 2; b < bins.length - 1; b++) {
+    if ((bins[b] ?? 0) > (bins[peakBinIdx] ?? 0)) peakBinIdx = b;
+  }
+  const peakFrac = bins[peakBinIdx] ?? 0;
+  const topBinIdx = bins.length - 1;
+  const topFrac = bins[topBinIdx] ?? 0;
+  const topLo = binRange(topBinIdx).lo;
+  const failBarW = failFrac > 0.002 ? Math.max(4, Math.min(stripMaxW, failFrac * stripMaxW * 1.45)) : 0;
+  const barWidthFor = (b: number, frac: number): number => {
+    if (b === 0) return failBarW;
+    return Math.max(2, (frac / maxSurvBin) * (stripMaxW * 0.88));
+  };
 
   const handleSvgMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -349,7 +375,7 @@ export function FourModelHeroChart({
             ))}
           </g>
 
-          {/* Right-margin delicate translucent density strip */}
+          {/* Right-margin Year-30 ending wealth histogram (separate scale for $0 vs surviving paths) */}
           <line
             x1={stripLeft}
             x2={stripLeft}
@@ -358,24 +384,73 @@ export function FourModelHeroChart({
             stroke="rgba(19, 34, 48, 0.14)"
             strokeWidth={1}
           />
-          <text x={stripLeft} y={CHART.pad.t - 8} className="wave-density-caption">
-            Yr-{Math.round(maxYr)} ({FOUR_MODEL_META.find((m) => m.key === bandKey)?.short ?? 'Boot'})
+          <text x={stripLeft} y={CHART.pad.t - 13} className="wave-density-caption">
+            Yr-{Math.round(maxYr)} Ending Wealth
           </text>
-          <g pointerEvents="none">
+          <text x={stripLeft} y={CHART.pad.t - 3} className="wave-axis-text" style={{ fontSize: '9px' }}>
+            {FOUR_MODEL_META.find((m) => m.key === bandKey)?.short ?? 'Boot'} · hover bars
+          </text>
+          <g>
             {bins.map((frac, b) => {
               if (frac <= 0.002) return null;
-              const bw = Math.max(2, (frac / maxBin) * stripMaxW);
-              const yy = b === 0 ? yOf(0) - 4.5 : CHART.pad.t + ph - (b + 0.85) * binStepY;
-              const fill = b === 0 ? 'rgba(184, 66, 42, 0.48)' : 'rgba(36, 87, 138, 0.32)';
-              return <rect key={b} x={stripLeft} y={yy} width={bw} height={5} rx={1.5} fill={fill} />;
+              const bw = barWidthFor(b, frac);
+              const yy = b === 0 ? yOf(0) - 5 : CHART.pad.t + ph - (b + 0.85) * binStepY;
+              const isHover = hoverBin === b;
+              const fill =
+                b === 0
+                  ? isHover
+                    ? 'rgba(184, 66, 42, 0.82)'
+                    : 'rgba(184, 66, 42, 0.56)'
+                  : isHover
+                    ? 'rgba(36, 87, 138, 0.72)'
+                    : b === peakBinIdx
+                      ? 'rgba(36, 87, 138, 0.48)'
+                      : 'rgba(36, 87, 138, 0.28)';
+              const rng = binRange(b);
+              return (
+                <rect
+                  key={b}
+                  x={stripLeft}
+                  y={yy}
+                  width={bw}
+                  height={b === 0 ? 6 : 5.5}
+                  rx={1.5}
+                  fill={fill}
+                  style={{ cursor: 'crosshair' }}
+                  onMouseEnter={() => setHoverBin(b)}
+                  onMouseLeave={() => setHoverBin(null)}
+                >
+                  <title>{`${rng.label}: ${(frac * 100).toFixed(1)}% of paths`}</title>
+                </rect>
+              );
             })}
+            {topFrac > 0.005 ? (
+              <text
+                x={stripLeft + barWidthFor(topBinIdx, topFrac) + 5}
+                y={CHART.pad.t + ph - (topBinIdx + 0.85) * binStepY + 5}
+                className="wave-axis-text"
+                style={{ fontSize: '9px' }}
+              >
+                {`${Math.round(topFrac * 100)}% ${fmtUsdShort(topLo)}+`}
+              </text>
+            ) : null}
+            {peakFrac > 0.01 && peakBinIdx > 1 && peakBinIdx < topBinIdx - 1 ? (
+              <text
+                x={stripLeft + barWidthFor(peakBinIdx, peakFrac) + 5}
+                y={CHART.pad.t + ph - (peakBinIdx + 0.85) * binStepY + 5}
+                className="wave-axis-text"
+                style={{ fontSize: '9px', fill: '#24578a', fontWeight: 600 }}
+              >
+                {`peak ${Math.round(peakFrac * 100)}%`}
+              </text>
+            ) : null}
             <text
-              x={failFrac > 0.005 ? stripLeft + Math.max(2, (failFrac / maxBin) * stripMaxW) + 5 : stripLeft + 4}
+              x={failFrac > 0.005 ? stripLeft + failBarW + 5 : stripLeft + 4}
               y={yOf(0) + 1}
               fill={failFrac > 0.005 ? '#b8422a' : '#1f6449'}
               className="wave-density-fail"
             >
-              {Math.round(failFrac * 100)}% $0
+              {Math.round(failFrac * 100)}% ran out ($0)
             </text>
           </g>
 
@@ -408,7 +483,26 @@ export function FourModelHeroChart({
           ) : null}
         </svg>
 
-        {hoverSnapIdx !== null && activeYear !== null ? (
+        {hoverBin !== null && (bins[hoverBin] ?? 0) > 0 ? (
+          <div
+            className="wave-tooltip"
+            style={{
+              left: 'auto',
+              right: '214px',
+              top: '22px',
+            }}
+          >
+            <div className="wave-tooltip__yr data-label">
+              YR-{Math.round(maxYr)} OUTCOME · {FOUR_MODEL_META.find((m) => m.key === bandKey)?.short?.toUpperCase() ?? 'BOOT'}
+            </div>
+            <div className="wave-tooltip__row">
+              <span className="wave-tooltip__label">{binRange(hoverBin).label}</span>
+              <span className="wave-tooltip__val data-label">
+                {((bins[hoverBin] ?? 0) * 100).toFixed(1)}% of paths
+              </span>
+            </div>
+          </div>
+        ) : hoverSnapIdx !== null && activeYear !== null ? (
           <div
             className="wave-tooltip"
             style={
