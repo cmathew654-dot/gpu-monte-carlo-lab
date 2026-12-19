@@ -2,7 +2,7 @@
  * theme.css — Institutional Yearbook Desk design system.
  * Archival ivory stock (#f5f2ea), parchment side rails (#ebe6da),
  * crisp white analytical plates (#ffffff), Prussian navy shell (#162a3a),
- * Bitter headings, Work Sans UI controls, and Fira Code tabular figures.
+ * Bitter headings, Work Sans UI controls and tabular figures.
  */
 
 :root {
@@ -50,7 +50,7 @@
 
   --font-display: 'Bitter', Georgia, serif;
   --font-ui: 'Work Sans', system-ui, -apple-system, sans-serif;
-  --font-data: 'Fira Code', 'SFMono-Regular', Menlo, Consolas, monospace;
+  --font-data: 'Work Sans', system-ui, -apple-system, sans-serif;
 
   --radius-instrument: 2px;
   --radius-panel: 3px;

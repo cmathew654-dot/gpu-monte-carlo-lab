@@ -65,7 +65,7 @@ export function FourModelHeroChart({
     return (
       <div className="wave-hero-skeleton">
         <div className="wave-hero-skeleton__msg data-label">
-          COMPUTING FOUR-MODEL COMPARISON ENGINES…
+          Updating 4-model comparison…
         </div>
       </div>
     );

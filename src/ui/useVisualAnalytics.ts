@@ -1,4 +1,5 @@
 import * as React from 'react';
+import defaultSnapshotJson from '../data/defaultSnapshot.json';
 import type { FrontierModelKey } from '../sim/frontier/types';
 import type {
   CellDrilldownDetail,
@@ -23,25 +24,18 @@ export interface VisualAnalyticsState {
   clearCell: () => void;
 }
 
+const DEFAULT_SNAPSHOT = defaultSnapshotJson as unknown as {
+  paramsKey: string;
+  fourModel: FourModelSnapshot;
+  sampleSuccessRate: number;
+  levers: SensitivityLever[];
+  futures: StratifiedFuture[];
+};
+
 export function useVisualAnalytics(
   params: SimParams,
   targetSuccessRate: number | null | undefined,
 ): VisualAnalyticsState {
-  const [futures, setFutures] = React.useState<StratifiedFuture[] | null>(null);
-  const [levers, setLevers] = React.useState<SensitivityLever[] | null>(null);
-  const [fourModel, setFourModel] = React.useState<FourModelSnapshot | null>(null);
-  const [computing, setComputing] = React.useState(false);
-
-  const [cellDetail, setCellDetail] = React.useState<CellDrilldownDetail | null>(null);
-  const [cellLoading, setCellLoading] = React.useState(false);
-
-  const workerRef = React.useRef<Worker | null>(null);
-  const tokenRef = React.useRef(0);
-  const cellTokenRef = React.useRef(0);
-  const completedParamsKeyRef = React.useRef<string | null>(null);
-  const targetRateRef = React.useRef<number | null>(targetSuccessRate ?? null);
-  targetRateRef.current = targetSuccessRate ?? null;
-
   const paramsKey = React.useMemo(
     () =>
       JSON.stringify([
@@ -60,6 +54,30 @@ export function useVisualAnalytics(
       ]),
     [params],
   );
+  const matchesDefault = paramsKey === DEFAULT_SNAPSHOT.paramsKey;
+
+  const [futures, setFutures] = React.useState<StratifiedFuture[] | null>(
+    matchesDefault ? DEFAULT_SNAPSHOT.futures : null,
+  );
+  const [levers, setLevers] = React.useState<SensitivityLever[] | null>(
+    matchesDefault ? DEFAULT_SNAPSHOT.levers : null,
+  );
+  const [fourModel, setFourModel] = React.useState<FourModelSnapshot | null>(
+    matchesDefault ? DEFAULT_SNAPSHOT.fourModel : null,
+  );
+  const [computing, setComputing] = React.useState(false);
+
+  const [cellDetail, setCellDetail] = React.useState<CellDrilldownDetail | null>(null);
+  const [cellLoading, setCellLoading] = React.useState(false);
+
+  const workerRef = React.useRef<Worker | null>(null);
+  const tokenRef = React.useRef(0);
+  const cellTokenRef = React.useRef(0);
+  const completedParamsKeyRef = React.useRef<string | null>(
+    matchesDefault ? DEFAULT_SNAPSHOT.paramsKey : null,
+  );
+  const targetRateRef = React.useRef<number | null>(targetSuccessRate ?? null);
+  targetRateRef.current = targetSuccessRate ?? null;
 
   React.useEffect(() => {
     if (typeof Worker === 'undefined') return undefined;
@@ -94,6 +112,16 @@ export function useVisualAnalytics(
   }, []);
 
   React.useEffect(() => {
+    if (paramsKey === DEFAULT_SNAPSHOT.paramsKey) {
+      tokenRef.current += 1;
+      completedParamsKeyRef.current = DEFAULT_SNAPSHOT.paramsKey;
+      setFutures(DEFAULT_SNAPSHOT.futures);
+      setLevers(DEFAULT_SNAPSHOT.levers);
+      setFourModel(DEFAULT_SNAPSHOT.fourModel);
+      setComputing(false);
+      setCellDetail(null);
+      return undefined;
+    }
     const worker = workerRef.current;
     if (!worker) return undefined;
     tokenRef.current += 1;

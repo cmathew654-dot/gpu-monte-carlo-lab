@@ -295,7 +295,7 @@ const baseClientCss = visualCss.slice(0, shortHeightRuleIndex);
 
 assert.match(visualHtml, /Bitter/);
 assert.match(visualHtml, /Work Sans/);
-assert.match(visualHtml, /Fira Code/);
+assert.doesNotMatch(visualHtml, /Fira Code/);
 assert.doesNotMatch(visualHtml, /family=Inter/);
 assert.match(visualCss, /--control-line:\s*#9d9483/);
 assert.match(visualCss, /--frontier-gbm:/);
