@@ -8,6 +8,8 @@ export interface FourModelHeroChartProps {
   horizonYears: number;
   initialWealth: number;
   cap90Override?: Partial<Record<FrontierModelKey, number | null>>;
+  computing?: boolean;
+  calibrating?: boolean;
 }
 
 function fmtUsd(v: number): string {
@@ -33,6 +35,8 @@ export function FourModelHeroChart({
   horizonYears,
   initialWealth,
   cap90Override,
+  computing = false,
+  calibrating = false,
 }: FourModelHeroChartProps) {
   const [hoverModel, setHoverModel] = React.useState<FrontierModelKey | null>(null);
   const [lockedModel, setLockedModel] = React.useState<FrontierModelKey | null>(null);
@@ -173,7 +177,7 @@ export function FourModelHeroChart({
       : [];
 
   return (
-    <div className="wave-hero">
+    <div className={`wave-hero${computing ? ' is-computing' : ''}`}>
       <div className="model-strip" role="group" aria-label="Return model lenses">
         {FOUR_MODEL_META.map((m) => {
           const md = snapshot.models[m.key];
@@ -215,7 +219,13 @@ export function FourModelHeroChart({
 
       <div className="wave-toolbar">
         <span className="wave-toolbar__hint">
-          Hover curves to compare all 4 engines at any year · hover or click a model card above to isolate its range
+          {computing ? (
+            <span className="wave-status-pill" role="status">Recalculating 4 models…</span>
+          ) : calibrating ? (
+            <span className="wave-status-pill is-subtle" role="status">Refining 90% safe-spend floor…</span>
+          ) : (
+            'Hover curves to compare all 4 engines at any year · hover or click a model card above to isolate its range'
+          )}
         </span>
         <label className="wave-ghost-toggle">
           <input

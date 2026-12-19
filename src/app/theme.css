@@ -2223,7 +2223,7 @@ select {
   .app-subtitle,
   .app-header__present .kbd,
   .app-header__client .kbd,
-  .wave-guts-btn .kbd {
+  .wave-details-btn .kbd {
     display: none;
   }
 
@@ -2890,7 +2890,7 @@ select {
 
 
 /* ============================================================================
-   Restrained 4-Model Flagship Shell + Vaul Guts Drawer + Drill-Downs
+   Restrained 4-Model Flagship Shell + Vaul Details Drawer + Drill-Downs
    ============================================================================ */
 
 .wave-shell {
@@ -3095,6 +3095,33 @@ select {
   margin: 0;
 }
 
+.wave-hero.is-computing .wave-chart-stage,
+.wave-hero.is-computing .model-strip {
+  opacity: 0.56;
+  transition: opacity 140ms ease;
+}
+
+.wave-chart-stage,
+.model-strip {
+  transition: opacity 180ms ease;
+}
+
+.wave-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 3px;
+  background: #162a3a;
+  color: #f8f6f1;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.wave-status-pill.is-subtle {
+  background: #e9e4d8;
+  color: #364552;
+}
+
 .wave-chart-stage {
   position: relative;
 }
@@ -3264,7 +3291,7 @@ select {
   color: #132230;
 }
 
-.link-guts {
+.link-details {
   appearance: none;
   border: none;
   background: transparent;
@@ -3275,7 +3302,7 @@ select {
   cursor: pointer;
 }
 
-.link-guts:hover {
+.link-details:hover {
   text-decoration: underline;
 }
 
@@ -3328,7 +3355,7 @@ select {
   accent-color: #162a3a;
 }
 
-/* Vaul Slide-Over Guts Drawer */
+/* Vaul Slide-Over Details Drawer */
 .drawer-overlay {
   position: fixed;
   inset: 0;
@@ -3441,7 +3468,7 @@ select {
   cursor: pointer;
 }
 
-.guts-controls {
+.details-controls {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
@@ -3528,27 +3555,27 @@ select {
 }
 
 /* Click-to-open Drilldowns (Matrix Cell & Historical Cohort) */
-.guts-matrix-grid {
+.details-matrix-grid {
   display: flex;
   flex-direction: column;
   gap: 4px;
   overflow-x: auto;
 }
 
-.guts-matrix-row {
+.details-matrix-row {
   display: grid;
   grid-template-columns: 162px repeat(9, minmax(46px, 1fr));
   gap: 4px;
   align-items: center;
 }
 
-.guts-matrix-corner {
+.details-matrix-corner {
   font-size: 10px;
   font-weight: 700;
   color: #6c7986;
 }
 
-.guts-matrix-head {
+.details-matrix-head {
   font-size: 10.5px;
   font-weight: 700;
   text-align: center;
@@ -3556,12 +3583,12 @@ select {
   padding-bottom: 4px;
 }
 
-.guts-matrix-head.is-plan {
+.details-matrix-head.is-plan {
   color: #8f6210;
   text-decoration: underline;
 }
 
-.guts-matrix-label {
+.details-matrix-label {
   display: flex;
   flex-direction: column;
   font-size: 12px;
@@ -3569,12 +3596,12 @@ select {
   color: #132230;
 }
 
-.guts-matrix-label small {
+.details-matrix-label small {
   font-size: 10px;
   color: #6c7986;
 }
 
-.guts-matrix-cell {
+.details-matrix-cell {
   appearance: none;
   border: 1px solid rgba(19, 34, 48, 0.1);
   border-radius: 3px;
@@ -3588,16 +3615,16 @@ select {
   transition: transform 90ms ease;
 }
 
-.guts-matrix-cell:hover {
+.details-matrix-cell:hover {
   transform: translateY(-1px);
   outline: 1.5px solid #162a3a;
 }
 
-.guts-matrix-cell.is-robust {
+.details-matrix-cell.is-robust {
   border: 1.5px solid #162a3a;
 }
 
-.guts-matrix-cell.is-selected {
+.details-matrix-cell.is-selected {
   outline: 2.5px solid #162a3a;
   outline-offset: 1px;
 }
@@ -3661,13 +3688,13 @@ select {
   border-radius: 1.5px;
 }
 
-.guts-engine-stack {
+.details-engine-stack {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
 
-.guts-controls-embed {
+.details-controls-embed {
   background: #faf9f6;
   border: 1px solid rgba(19, 34, 48, 0.12);
   border-radius: 4px;
@@ -3784,7 +3811,7 @@ select {
     gap: 12px;
   }
 
-  .guts-matrix-row {
+  .details-matrix-row {
     grid-template-columns: 125px repeat(9, 44px);
   }
 }

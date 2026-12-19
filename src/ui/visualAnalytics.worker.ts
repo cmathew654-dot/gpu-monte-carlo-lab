@@ -7,7 +7,9 @@ import {
 } from '../sim/model/bootstrap';
 import {
   computeCellDrilldown,
+  computeFourModelHeroOnly,
   computeFourModelSnapshot,
+  computeQuickMatrixOnly,
   computeVisualAnalytics,
   selectStratifiedFutures,
   type CellDrilldownDetail,
@@ -19,6 +21,24 @@ import {
 import type { SimParams } from '../store/simStore';
 
 export type VisualAnalyticsWorkerReq =
+  | {
+      type: 'seed-cap90';
+      params: SimParams;
+      caps: Record<FrontierModelKey, number | null>;
+    }
+  | {
+      type: 'compute-hero';
+      token: number;
+      paramsKey: string;
+      params: SimParams;
+    }
+  | {
+      type: 'compute-matrix';
+      token: number;
+      paramsKey: string;
+      params: SimParams;
+      targetSuccessRate: number | null;
+    }
   | {
       type: 'compute';
       token: number;
@@ -41,6 +61,14 @@ export type VisualAnalyticsWorkerReq =
     };
 
 export type VisualAnalyticsWorkerRes =
+  | {
+      type: 'hero-partial';
+      token: number;
+      paramsKey: string;
+      fourModel: FourModelSnapshot;
+      hasCachedCaps: boolean;
+      elapsedMs: number;
+    }
   | {
       type: 'result';
       token: number;
@@ -81,6 +109,12 @@ let lastComputed: {
   fourModel: FourModelSnapshot;
 } | null = null;
 
+let lastHero: {
+  token: number;
+  paramsKey: string;
+  fourModel: FourModelSnapshot;
+} | null = null;
+
 let cachedCap90Entry: {
   key: string;
   caps: Record<FrontierModelKey, number | null>;
@@ -103,6 +137,11 @@ function cap90CacheKey(p: SimParams): string {
 self.onmessage = (event: MessageEvent<VisualAnalyticsWorkerReq>) => {
   const msg = event.data;
   try {
+    if (msg.type === 'seed-cap90') {
+      cachedCap90Entry = { key: cap90CacheKey(msg.params), caps: msg.caps };
+      return;
+    }
+
     if (msg.type === 'recalibrate') {
       if (!lastComputed || lastComputed.paramsKey !== msg.paramsKey) return;
       const futures = selectStratifiedFutures(
@@ -139,6 +178,70 @@ self.onmessage = (event: MessageEvent<VisualAnalyticsWorkerReq>) => {
         type: 'cell-result',
         cellToken: msg.cellToken,
         detail,
+      };
+      self.postMessage(reply);
+      return;
+    }
+
+    if (msg.type === 'compute-hero') {
+      const capKey = cap90CacheKey(msg.params);
+      const cachedCaps = cachedCap90Entry?.key === capKey ? cachedCap90Entry.caps : undefined;
+      const fourModel = computeFourModelHeroOnly(msg.params, bootstrapData, bondBlocks, cachedCaps);
+      lastHero = { token: msg.token, paramsKey: msg.paramsKey, fourModel };
+      const reply: VisualAnalyticsWorkerRes = {
+        type: 'hero-partial',
+        token: msg.token,
+        paramsKey: msg.paramsKey,
+        fourModel,
+        hasCachedCaps: cachedCaps !== undefined,
+        elapsedMs: fourModel.elapsedMs,
+      };
+      self.postMessage(reply);
+      return;
+    }
+
+    if (msg.type === 'compute-matrix') {
+      const t0 = performance.now();
+      const capKey = cap90CacheKey(msg.params);
+      const cachedCaps = cachedCap90Entry?.key === capKey ? cachedCap90Entry.caps : undefined;
+      const quickMatrix = computeQuickMatrixOnly(msg.params, bootstrapData, bondBlocks, cachedCaps);
+      if (!cachedCaps) {
+        const nextCaps = {} as Record<FrontierModelKey, number | null>;
+        for (const row of quickMatrix.models) nextCaps[row.model] = row.cap90;
+        cachedCap90Entry = { key: capKey, caps: nextCaps };
+      }
+      const computed = computeVisualAnalytics(
+        msg.params,
+        bootstrapData,
+        bondBlocks,
+        msg.targetSuccessRate,
+      );
+      const baseHero =
+        lastHero && lastHero.paramsKey === msg.paramsKey
+          ? lastHero.fourModel
+          : computeFourModelHeroOnly(msg.params, bootstrapData, bondBlocks, cachedCap90Entry?.caps);
+      const fourModel: FourModelSnapshot = {
+        ...baseHero,
+        quickMatrix,
+        elapsedMs: baseHero.elapsedMs + Math.round(performance.now() - t0),
+      };
+      lastComputed = {
+        paramsKey: msg.paramsKey,
+        sampleSuccessRate: computed.sampleSuccessRate,
+        years: computed.years,
+        sortedPool: computed.sortedPool,
+        levers: computed.levers,
+        fourModel,
+      };
+      const reply: VisualAnalyticsWorkerRes = {
+        type: 'result',
+        token: msg.token,
+        paramsKey: msg.paramsKey,
+        sampleSuccessRate: computed.sampleSuccessRate,
+        futures: computed.futures,
+        levers: computed.levers,
+        fourModel,
+        elapsedMs: computed.elapsedMs + Math.round(performance.now() - t0),
       };
       self.postMessage(reply);
       return;
@@ -181,7 +284,7 @@ self.onmessage = (event: MessageEvent<VisualAnalyticsWorkerReq>) => {
     };
     self.postMessage(reply);
   } catch (err) {
-    const token = msg.type === 'inspect-cell' ? msg.cellToken : msg.token;
+    const token = msg.type === 'inspect-cell' ? msg.cellToken : 'token' in msg ? msg.token : 0;
     const reply: VisualAnalyticsWorkerRes = {
       type: 'error',
       token,

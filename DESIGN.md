@@ -135,15 +135,15 @@ The palette reads like printed fiduciary reference tables: archival paper neutra
 
 - **Display & Headings:** `Bitter` (`500`–`700`) for shell brand, lens/chart titles, right-rail probability hero, and client plain-language headline.
 - **UI & Prose:** `Work Sans` (`400`–`700`) for navigation tabs, sliders, segmented controls, tables, and advisor/client narrative.
-- **Tabular Data & Formulas:** `Fira Code` (`400`–`600`) with `font-variant-numeric: tabular-nums` for percentages, dollar figures, axis ticks, equations, and simulation metadata.
+- **Tabular Data & Formulas:** `Work Sans` (`400`–`700`) with `font-variant-numeric: tabular-nums` for percentages, dollar figures, axis ticks, equations, and simulation metadata.
 
 ## Layout
 
-- **Advisor Flagship Stage (1440px+):** `54px` Prussian-navy top header (`GPU Monte Carlo Lab` · plan summary · `WebGPU 100K paths` / `CPU 10K paths` badge · `Inspect the Guts [G]` · `Client 1-Pager` · `Present [P]` · `Client view [A]`) above a single calm archival-ivory flagship column (`max-width: 1160px`):
+- **Advisor Flagship Stage (1440px+):** `54px` Prussian-navy top header (`GPU Monte Carlo Lab` · plan summary · `WebGPU 100K paths` / `CPU 10K paths` badge · `Model Details [M]` · `Client 1-Pager` · `Present [P]` · `Client view [A]`) above a single calm archival-ivory flagship column (`max-width: 1160px`):
   - **Verdict Header:** `"Everyone uses Monte Carlos. They aren't all the same."` paired with the 3 summary metrics (`4-Model Survival`, `Safe Spend Spread`, `Consensus 90% Floor`).
   - **Four-Model Hero Plate (`FourModelHeroChart`):** 4 interactive model cards (`Volatility Regimes`, `Historical 1926–2025`, `Bell Curve GBM`, `Fat-Tail Student-t`), `48` monochrome sample paths (`#0f172a` at low opacity), Observable-Plot-grade `1.65px` median curves, `24`-bin terminal wealth distribution margin strip + `Yr-N $0` depletion bar, and `pointerX` vertical scrubber with 4 hollow rings and smart-flip tooltip.
   - **Action Lever Bar:** `Work +3 yrs`, `Trim -$500/mo`, `4-Model 90% Floor`, `Bond-Panic (100%→40%)`, inline `Edit Plan` popover, `Reset`, and quick link to `1926–2025 crashes & engine math`.
-- **Slide-Over Guts Drawer (`[G]` / `GutsDrawer`):** `340ms cubic-bezier(0.32, 0.72, 0, 1)` Vaul-style right sheet housing 3 deep-inspection tabs:
+- **Slide-Over Model Details Drawer (`[M]` / `DetailsDrawer`):** `340ms cubic-bezier(0.32, 0.72, 0, 1)` Vaul-style right sheet housing 3 deep-inspection tabs:
   - `1926–2025 History`: Spend switcher + `100-Year Horizon Matrix (1926–2025)` + 6 clickable crash cards opening inline `CohortDetailCard` trajectories.
   - `Spend × Model Matrix`: `4 × 9` interactive matrix (`QUICK_MATRIX_PATH_COUNT = 2,000` CRN paths) where every cell opens inline `CellDetailCard` (`Apply $X/mo →`, 4 KPIs, `P10–P90` cone SVG, 20-tile survival strip) with exact integer-percentage parity.
   - `Engine & Math`: Full `100K`-path `RobustnessFrontierPanel`, `AdvisorMathPanel`, and advanced `ControlPanel` sliders.

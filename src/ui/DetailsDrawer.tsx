@@ -9,12 +9,12 @@ import { ControlPanel } from './ControlPanel';
 import { FOUR_MODEL_META } from './fourModelMeta';
 import { RobustnessFrontierPanel } from './RobustnessFrontierPanel';
 
-export type GutsTab = 'history' | 'matrix' | 'math';
+export type DetailsTab = 'history' | 'matrix' | 'math';
 
-export interface GutsDrawerProps {
+export interface DetailsDrawerProps {
   open: boolean;
-  activeTab: GutsTab;
-  onChangeTab: (tab: GutsTab) => void;
+  activeTab: DetailsTab;
+  onChangeTab: (tab: DetailsTab) => void;
   onClose: () => void;
   params: SimParams;
   onApplySpend: (spend: number) => void;
@@ -282,7 +282,7 @@ function CellDetailCard({
   );
 }
 
-export function GutsDrawer({
+export function DetailsDrawer({
   open,
   activeTab,
   onChangeTab,
@@ -297,7 +297,7 @@ export function GutsDrawer({
   cellLoading,
   onInspectCell,
   onClearCell,
-}: GutsDrawerProps) {
+}: DetailsDrawerProps) {
   const [selectedCell, setSelectedCell] = React.useState<{
     model: FrontierModelKey;
     spend: number;
@@ -395,20 +395,20 @@ export function GutsDrawer({
         className="drawer"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="guts-drawer-title"
+        aria-labelledby="details-drawer-title"
         data-state={open ? 'open' : 'closed'}
         hidden={!open}
       >
         <div className="drawer__head">
           <div>
-            <h2 id="guts-drawer-title" className="drawer__title">
+            <h2 id="details-drawer-title" className="drawer__title">
               Under the Hood · Full Quant Verification
             </h2>
             <p className="drawer__sub">
               Click any matrix cell or historical crash card to inspect full distributions &amp; trajectories
             </p>
           </div>
-          <button type="button" className="btn-outline guts-close-btn" onClick={onClose}>
+          <button type="button" className="btn-outline details-close-btn" onClick={onClose}>
             Close <kbd className="kbd">Esc</kbd>
           </button>
         </div>
@@ -446,7 +446,7 @@ export function GutsDrawer({
         <div className="drawer__body">
           {activeTab === 'history' ? (
             <React.Fragment>
-              <div className="guts-controls">
+              <div className="details-controls">
                 <div>
                   <strong style={{ fontSize: '13.5px', color: 'var(--ink-primary)' }}>
                     100-Year Sequence Replay ({fmtUsd(historySpend)}/mo)
@@ -531,16 +531,16 @@ export function GutsDrawer({
                   <strong>Click any cell to open its detailed outcome cone &amp; shortfall breakdown.</strong>
                 </p>
 
-                <div className="guts-matrix-grid">
-                  <div className="guts-matrix-row">
-                    <div className="guts-matrix-corner data-label">MODEL · 90% FLOOR</div>
+                <div className="details-matrix-grid">
+                  <div className="details-matrix-row">
+                    <div className="details-matrix-corner data-label">MODEL · 90% FLOOR</div>
                     {matrixData.spendCols.map((sp) => {
                       const lbl =
                         sp % 1000 === 0 ? `$${sp / 1000}K` : `$${(sp / 1000).toFixed(1)}K`;
                       return (
                         <div
                           key={sp}
-                          className={`guts-matrix-head data-label${sp === params.withdrawal ? ' is-plan' : ''}`}
+                          className={`details-matrix-head data-label${sp === params.withdrawal ? ' is-plan' : ''}`}
                         >
                           {lbl}
                         </div>
@@ -551,8 +551,8 @@ export function GutsDrawer({
                   {matrixData.models.map((row) => {
                     const meta = FOUR_MODEL_META.find((x) => x.key === row.model);
                     return (
-                      <div key={row.model} className="guts-matrix-row">
-                        <div className="guts-matrix-label">
+                      <div key={row.model} className="details-matrix-row">
+                        <div className="details-matrix-label">
                           <span>{meta?.label ?? row.model}</span>
                           <small className="data-label">
                             90% {row.cap90 !== null ? fmtUsd(row.cap90) : '—'}
@@ -569,7 +569,7 @@ export function GutsDrawer({
                               type="button"
                               data-model={row.model}
                               data-spend={cell.spend}
-                              className={`guts-matrix-cell data-label${cell.rate >= 0.9 ? ' is-robust' : ''}${isSelected ? ' is-selected' : ''}`}
+                              className={`details-matrix-cell data-label${cell.rate >= 0.9 ? ' is-robust' : ''}${isSelected ? ' is-selected' : ''}`}
                               style={{ backgroundColor: st.bg, color: st.fg }}
                               aria-pressed={isSelected}
                               onClick={() => {
@@ -611,10 +611,10 @@ export function GutsDrawer({
               </div>
             )
           ) : (
-            <div className="guts-engine-stack">
+            <div className="details-engine-stack">
               <RobustnessFrontierPanel />
               <AdvisorMathPanel />
-              <div className="guts-controls-embed">
+              <div className="details-controls-embed">
                 <h3 className="drawer__title" style={{ marginBottom: '8px' }}>
                   Full Engine &amp; Parameter Overrides
                 </h3>

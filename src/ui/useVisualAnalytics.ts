@@ -18,6 +18,7 @@ export interface VisualAnalyticsState {
   levers: SensitivityLever[] | null;
   fourModel: FourModelSnapshot | null;
   computing: boolean;
+  calibrating: boolean;
   cellDetail: CellDrilldownDetail | null;
   cellLoading: boolean;
   inspectCell: (model: FrontierModelKey, spend: number) => void;
@@ -31,6 +32,11 @@ const DEFAULT_SNAPSHOT = defaultSnapshotJson as unknown as {
   levers: SensitivityLever[];
   futures: StratifiedFuture[];
 };
+
+const DEFAULT_CAPS = {} as Record<FrontierModelKey, number | null>;
+for (const row of DEFAULT_SNAPSHOT.fourModel.quickMatrix.models) {
+  DEFAULT_CAPS[row.model] = row.cap90;
+}
 
 export function useVisualAnalytics(
   params: SimParams,
@@ -66,6 +72,7 @@ export function useVisualAnalytics(
     matchesDefault ? DEFAULT_SNAPSHOT.fourModel : null,
   );
   const [computing, setComputing] = React.useState(false);
+  const [calibrating, setCalibrating] = React.useState(false);
 
   const [cellDetail, setCellDetail] = React.useState<CellDrilldownDetail | null>(null);
   const [cellLoading, setCellLoading] = React.useState(false);
@@ -76,6 +83,8 @@ export function useVisualAnalytics(
   const completedParamsKeyRef = React.useRef<string | null>(
     matchesDefault ? DEFAULT_SNAPSHOT.paramsKey : null,
   );
+  const latestParamsRef = React.useRef<SimParams>(params);
+  latestParamsRef.current = params;
   const targetRateRef = React.useRef<number | null>(targetSuccessRate ?? null);
   targetRateRef.current = targetSuccessRate ?? null;
 
@@ -93,6 +102,20 @@ export function useVisualAnalytics(
         setCellLoading(false);
         return;
       }
+      if (msg.type === 'hero-partial') {
+        if (msg.token !== tokenRef.current) return;
+        setFourModel(msg.fourModel);
+        setComputing(false);
+        setCalibrating(true);
+        worker.postMessage({
+          type: 'compute-matrix',
+          token: msg.token,
+          paramsKey: msg.paramsKey,
+          params: latestParamsRef.current,
+          targetSuccessRate: targetRateRef.current,
+        } satisfies VisualAnalyticsWorkerReq);
+        return;
+      }
       if (msg.type === 'result') {
         if (msg.token !== tokenRef.current) return;
         completedParamsKeyRef.current = msg.paramsKey;
@@ -100,9 +123,11 @@ export function useVisualAnalytics(
         setLevers(msg.levers);
         setFourModel(msg.fourModel);
         setComputing(false);
+        setCalibrating(false);
         return;
       }
       setComputing(false);
+      setCalibrating(false);
       setCellLoading(false);
     };
     return () => {
@@ -119,7 +144,13 @@ export function useVisualAnalytics(
       setLevers(DEFAULT_SNAPSHOT.levers);
       setFourModel(DEFAULT_SNAPSHOT.fourModel);
       setComputing(false);
+      setCalibrating(false);
       setCellDetail(null);
+      workerRef.current?.postMessage({
+        type: 'seed-cap90',
+        params,
+        caps: DEFAULT_CAPS,
+      } satisfies VisualAnalyticsWorkerReq);
       return undefined;
     }
     const worker = workerRef.current;
@@ -127,13 +158,13 @@ export function useVisualAnalytics(
     tokenRef.current += 1;
     const token = tokenRef.current;
     setComputing(true);
+    setCalibrating(false);
     setCellDetail(null);
     const req: VisualAnalyticsWorkerReq = {
-      type: 'compute',
+      type: 'compute-hero',
       token,
       paramsKey,
       params,
-      targetSuccessRate: targetRateRef.current,
     };
     worker.postMessage(req);
     return undefined;
@@ -185,6 +216,7 @@ export function useVisualAnalytics(
     levers,
     fourModel,
     computing,
+    calibrating,
     cellDetail,
     cellLoading,
     inspectCell,

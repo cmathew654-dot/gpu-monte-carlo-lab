@@ -504,13 +504,11 @@ function buildQuickSpendCols(params: SimParams): number[] {
   return Array.from({ length: 9 }, (_, i) => start + i * stepUnit);
 }
 
-export function computeFourModelSnapshot(
+function computeHeroCore(
   params: SimParams,
   bootstrapData: BootstrapBlocksData | null,
   bondBlocks: Float32Array | null,
-  cachedCap90?: Partial<Record<FrontierModelKey, number | null>>,
-): FourModelSnapshot {
-  const t0 = performance.now();
+) {
   const simN = Math.min(2_500, Math.max(500, params.pathCount));
   const sampleParams: SimParams = { ...params, pathCount: simN as SimParams['pathCount'] };
 
@@ -566,7 +564,43 @@ export function computeFourModelSnapshot(
     return arr;
   });
 
-  // Compact quickMatrix across 9 spend steps & 4 models (CRN parity with CellDrilldownDetail)
+  return { years, densityPivot, densityMax, models, ghostPaths };
+}
+
+export function computeFourModelHeroOnly(
+  params: SimParams,
+  bootstrapData: BootstrapBlocksData | null,
+  bondBlocks: Float32Array | null,
+  cachedCap90?: Partial<Record<FrontierModelKey, number | null>>,
+): FourModelSnapshot {
+  const t0 = performance.now();
+  const core = computeHeroCore(params, bootstrapData, bondBlocks);
+  const spendCols = buildQuickSpendCols(params);
+  const rows: QuickFrontierModelRow[] = FOUR_MODEL_KEYS.map((model) => ({
+    model,
+    cap90: cachedCap90 && model in cachedCap90 ? (cachedCap90[model] ?? null) : null,
+    cells: [],
+  }));
+  const validCaps = rows.map((r) => r.cap90).filter((v): v is number => v !== null);
+  const robustSpend =
+    cachedCap90 && validCaps.length === FOUR_MODEL_KEYS.length ? Math.min(...validCaps) : null;
+  return {
+    ...core,
+    quickMatrix: {
+      spendCols,
+      robustSpend,
+      models: rows,
+    },
+    elapsedMs: Math.round(performance.now() - t0),
+  };
+}
+
+export function computeQuickMatrixOnly(
+  params: SimParams,
+  bootstrapData: BootstrapBlocksData | null,
+  bondBlocks: Float32Array | null,
+  cachedCap90?: Partial<Record<FrontierModelKey, number | null>>,
+): QuickFrontierMatrix {
   const spendCols = buildQuickSpendCols(params);
   const qParams: SimParams = {
     ...params,
@@ -586,18 +620,21 @@ export function computeFourModelSnapshot(
 
   const caps = quickRows.map((r) => r.cap90).filter((v): v is number => v !== null);
   const robustSpend = caps.length === FOUR_MODEL_KEYS.length ? Math.min(...caps) : null;
+  return { spendCols, robustSpend, models: quickRows };
+}
 
+export function computeFourModelSnapshot(
+  params: SimParams,
+  bootstrapData: BootstrapBlocksData | null,
+  bondBlocks: Float32Array | null,
+  cachedCap90?: Partial<Record<FrontierModelKey, number | null>>,
+): FourModelSnapshot {
+  const t0 = performance.now();
+  const core = computeHeroCore(params, bootstrapData, bondBlocks);
+  const quickMatrix = computeQuickMatrixOnly(params, bootstrapData, bondBlocks, cachedCap90);
   return {
-    years,
-    densityPivot,
-    densityMax,
-    models,
-    ghostPaths,
-    quickMatrix: {
-      spendCols,
-      robustSpend,
-      models: quickRows,
-    },
+    ...core,
+    quickMatrix,
     elapsedMs: Math.round(performance.now() - t0),
   };
 }

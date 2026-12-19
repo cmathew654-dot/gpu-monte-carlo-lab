@@ -9,7 +9,7 @@ import { ClientOnePagerModal } from '../ui/ClientOnePagerModal';
 import { FourModelHeroChart } from '../ui/FourModelHeroChart';
 import { FOUR_MODEL_META } from '../ui/fourModelMeta';
 import { GauntletDriver } from '../ui/GauntletPanel';
-import { GutsDrawer, type GutsTab } from '../ui/GutsDrawer';
+import { DetailsDrawer, type DetailsTab } from '../ui/DetailsDrawer';
 import { PlanEditorPopover } from '../ui/PlanEditorPopover';
 import { PresentationOverlay } from '../ui/PresentationOverlay';
 import { useVisualAnalytics } from '../ui/useVisualAnalytics';
@@ -55,8 +55,8 @@ export default function App() {
 
   const [selectedSnapIndex, setSelectedSnapIndex] = useState<number | null>(null);
   const [selectedCohortId, setSelectedCohortId] = useState<string | null>(null);
-  const [gutsOpen, setGutsOpen] = useState(false);
-  const [gutsTab, setGutsTab] = useState<GutsTab>('history');
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [detailsTab, setDetailsTab] = useState<DetailsTab>('history');
   const [planPopoverOpen, setPlanPopoverOpen] = useState(false);
   const [onePagerOpen, setOnePagerOpen] = useState(false);
   const baseWithdrawRef = useRef<number>(DEFAULT_SIM_PARAMS.withdrawal);
@@ -78,12 +78,12 @@ export default function App() {
       } else if (e.key === 'a' || e.key === 'A') {
         e.preventDefault();
         toggleViewMode();
-      } else if ((e.key === 'g' || e.key === 'G') && viewMode === 'advisor' && !presentation) {
+      } else if ((e.key === 'm' || e.key === 'M') && viewMode === 'advisor' && !presentation) {
         e.preventDefault();
-        setGutsOpen((v) => !v);
+        setDetailsOpen((v) => !v);
       } else if (e.key === 'Escape') {
         if (useSimStore.getState().presentation) setPresentation(false);
-        setGutsOpen(false);
+        setDetailsOpen(false);
         setPlanPopoverOpen(false);
         setOnePagerOpen(false);
       }
@@ -93,9 +93,8 @@ export default function App() {
   }, [togglePresentation, setPresentation, toggleViewMode, viewMode, presentation]);
 
   const snap = visualAnalytics.fourModel;
-  const activeRobustFloor = Math.round(
-    frontierResult?.robustSpend ?? snap?.quickMatrix.robustSpend ?? 3_281,
-  );
+  const rawRobustFloor = frontierResult?.robustSpend ?? snap?.quickMatrix.robustSpend ?? null;
+  const activeRobustFloor = rawRobustFloor !== null ? Math.round(rawRobustFloor) : null;
 
   // Merge exact frontier cap90 if user ran the full frontier on same params
   const cap90Overrides: Partial<Record<FrontierModelKey, number | null>> | undefined =
@@ -131,8 +130,9 @@ export default function App() {
   const isWorkLaterActive = params.retireYear >= 3;
   const isTrimmedActive =
     params.withdrawal < DEFAULT_SIM_PARAMS.withdrawal &&
-    Math.abs(params.withdrawal - activeRobustFloor) > 150;
-  const isFloorActive = Math.abs(params.withdrawal - activeRobustFloor) <= 75;
+    (activeRobustFloor === null || Math.abs(params.withdrawal - activeRobustFloor) > 150);
+  const isFloorActive =
+    activeRobustFloor !== null && Math.abs(params.withdrawal - activeRobustFloor) <= 75;
   const isGlideActive = params.glidepath !== null;
   const anyModified =
     params.initialWealth !== DEFAULT_SIM_PARAMS.initialWealth ||
@@ -143,8 +143,9 @@ export default function App() {
     params.glidepath !== null ||
     params.model !== DEFAULT_SIM_PARAMS.model;
 
-  const handlePatchParams = (patch: Partial<SimParams>) => {
+  const handlePatchParams = (patch: Partial<SimParams>, immediate = false) => {
     setParams(patch);
+    if (immediate) useSimStore.getState().commitParams();
   };
 
   const planSummaryLine = `${fmtUsdShort(committedParams.initialWealth)} · ${fmtUsd(committedParams.withdrawal)}/mo · ${committedParams.retireYear === 0 ? 'Retire Now' : `Retire Yr ${committedParams.retireYear}`}${committedParams.glidepath ? ' · Glide 100→40%' : ''} · ${committedParams.horizonYears}y`;
@@ -167,12 +168,12 @@ export default function App() {
           {viewMode === 'advisor' && !presentation && (
             <button
               type="button"
-              className="btn btn--secondary wave-guts-btn"
-              onClick={() => setGutsOpen((o) => !o)}
-              aria-expanded={gutsOpen}
-              title="Inspect 1926-2025 history, survival matrix, and engine math (G)"
+              className="btn btn--secondary wave-details-btn"
+              onClick={() => setDetailsOpen((o) => !o)}
+              aria-expanded={detailsOpen}
+              title="Inspect 1926-2025 history, survival matrix, and engine math (M)"
             >
-              Inspect the Guts <kbd className="kbd" aria-hidden="true">G</kbd>
+              Model Details <kbd className="kbd" aria-hidden="true">M</kbd>
             </button>
           )}
           {viewMode === 'advisor' && !presentation && (
@@ -257,19 +258,25 @@ export default function App() {
               </div>
               <div className="vstat">
                 <span>Consensus 90% Floor</span>
-                <strong className="is-safe">
-                  {activeRobustFloor ? `${fmtUsd(activeRobustFloor)}/mo` : '—'}
+                <strong className={activeRobustFloor !== null ? 'is-safe' : ''}>
+                  {activeRobustFloor !== null
+                    ? `${fmtUsd(activeRobustFloor)}/mo`
+                    : visualAnalytics.calibrating || visualAnalytics.computing
+                      ? 'Updating…'
+                      : '—'}
                 </strong>
               </div>
             </div>
           </section>
 
-          <section className="wave-hero-plate">
+          <section className="wave-hero-plate" aria-busy={visualAnalytics.computing}>
             <FourModelHeroChart
               snapshot={snap}
               horizonYears={committedParams.horizonYears}
               initialWealth={committedParams.initialWealth}
               cap90Override={cap90Overrides}
+              computing={visualAnalytics.computing}
+              calibrating={visualAnalytics.calibrating}
             />
 
             <div className="wave-action-bar">
@@ -279,11 +286,14 @@ export default function App() {
                   className={`lever-pill${isWorkLaterActive ? ' is-active' : ''}`}
                   aria-pressed={isWorkLaterActive}
                   onClick={() =>
-                    handlePatchParams({
-                      retireYear: isWorkLaterActive
-                        ? 0
-                        : Math.min(committedParams.horizonYears - 1, 3),
-                    })
+                    handlePatchParams(
+                      {
+                        retireYear: isWorkLaterActive
+                          ? 0
+                          : Math.min(committedParams.horizonYears - 1, 3),
+                      },
+                      true,
+                    )
                   }
                 >
                   Work +3 yrs
@@ -294,9 +304,12 @@ export default function App() {
                   aria-pressed={isTrimmedActive}
                   onClick={() => {
                     const targetTrim = Math.max(500, baseWithdrawRef.current - 500);
-                    handlePatchParams({
-                      withdrawal: isTrimmedActive ? baseWithdrawRef.current : targetTrim,
-                    });
+                    handlePatchParams(
+                      {
+                        withdrawal: isTrimmedActive ? baseWithdrawRef.current : targetTrim,
+                      },
+                      true,
+                    );
                   }}
                 >
                   Trim -$500/mo
@@ -305,22 +318,32 @@ export default function App() {
                   type="button"
                   className={`lever-pill${isFloorActive ? ' is-active' : ''}`}
                   aria-pressed={isFloorActive}
-                  onClick={() =>
-                    handlePatchParams({
-                      withdrawal: isFloorActive ? baseWithdrawRef.current : activeRobustFloor,
-                    })
-                  }
+                  disabled={activeRobustFloor === null}
+                  onClick={() => {
+                    if (activeRobustFloor === null) return;
+                    handlePatchParams(
+                      {
+                        withdrawal: isFloorActive ? baseWithdrawRef.current : activeRobustFloor,
+                      },
+                      true,
+                    );
+                  }}
                 >
-                  4-Model 90% Floor ({fmtUsd(activeRobustFloor)}/mo)
+                  {activeRobustFloor !== null
+                    ? `4-Model 90% Floor (${fmtUsd(activeRobustFloor)}/mo)`
+                    : '4-Model 90% Floor (Updating…)'}
                 </button>
                 <button
                   type="button"
                   className={`lever-pill is-caution${isGlideActive ? ' is-active' : ''}`}
                   aria-pressed={isGlideActive}
                   onClick={() =>
-                    handlePatchParams({
-                      glidepath: isGlideActive ? null : { start: 1.0, end: 0.4 },
-                    })
+                    handlePatchParams(
+                      {
+                        glidepath: isGlideActive ? null : { start: 1.0, end: 0.4 },
+                      },
+                      true,
+                    )
                   }
                 >
                   Bond-Panic (100%→40%)
@@ -348,15 +371,18 @@ export default function App() {
                     type="button"
                     className="lever-reset"
                     onClick={() =>
-                      handlePatchParams({
-                        initialWealth: DEFAULT_SIM_PARAMS.initialWealth,
-                        contribution: DEFAULT_SIM_PARAMS.contribution,
-                        withdrawal: DEFAULT_SIM_PARAMS.withdrawal,
-                        retireYear: DEFAULT_SIM_PARAMS.retireYear,
-                        horizonYears: DEFAULT_SIM_PARAMS.horizonYears,
-                        glidepath: null,
-                        model: DEFAULT_SIM_PARAMS.model,
-                      })
+                      handlePatchParams(
+                        {
+                          initialWealth: DEFAULT_SIM_PARAMS.initialWealth,
+                          contribution: DEFAULT_SIM_PARAMS.contribution,
+                          withdrawal: DEFAULT_SIM_PARAMS.withdrawal,
+                          retireYear: DEFAULT_SIM_PARAMS.retireYear,
+                          horizonYears: DEFAULT_SIM_PARAMS.horizonYears,
+                          glidepath: null,
+                          model: DEFAULT_SIM_PARAMS.model,
+                        },
+                        true,
+                      )
                     }
                   >
                     Reset
@@ -366,10 +392,10 @@ export default function App() {
 
               <button
                 type="button"
-                className="link-guts"
+                className="link-details"
                 onClick={() => {
-                  setGutsTab('history');
-                  setGutsOpen(true);
+                  setDetailsTab('history');
+                  setDetailsOpen(true);
                 }}
               >
                 Inspect 1926–2025 crashes &amp; engine math →
@@ -379,11 +405,11 @@ export default function App() {
         </main>
       )}
 
-      <GutsDrawer
-        open={gutsOpen}
-        activeTab={gutsTab}
-        onChangeTab={setGutsTab}
-        onClose={() => setGutsOpen(false)}
+      <DetailsDrawer
+        open={detailsOpen}
+        activeTab={detailsTab}
+        onChangeTab={setDetailsTab}
+        onClose={() => setDetailsOpen(false)}
         params={committedParams}
         onApplySpend={(sp) => handlePatchParams({ withdrawal: sp })}
         snapshot={snap}
@@ -400,7 +426,7 @@ export default function App() {
         open={onePagerOpen}
         params={committedParams}
         snapshot={snap}
-        robustSpend={activeRobustFloor}
+        robustSpend={activeRobustFloor ?? 0}
         onClose={() => setOnePagerOpen(false)}
       />
     </div>
